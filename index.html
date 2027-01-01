@@ -97,6 +97,8 @@ nav [aria-current=page]{color:var(--link)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin:12px 0 14px}
 .duo .disc{width:100%;margin:0}.duo .disc .big{font-size:clamp(60px,18vw,92px)}.duo .disc span{font-size:14px;margin-top:3px}
 .mov{display:block;width:100%;aspect-ratio:480/500;border:0;border-radius:14px;background:#fff no-repeat 0 0/200% 100%;animation:mv 2.2s step-end infinite}
+.vb{margin:12px 0 4px}.vb iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin-bottom:10px}.vb .row{margin-top:0;gap:8px}#es a.va{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:inherit}.av{background:var(--fill);border-radius:10px;padding:12px;margin-top:10px}.av[hidden]{display:none}.av input{margin:8px 0 10px}
+.duo .mov{position:relative}.duo .mov::after{content:"Video";position:absolute;right:8px;bottom:8px;background:#1b1413;color:#fff;font-size:14px;font-weight:600;line-height:1;padding:7px 9px;border-radius:8px}
 .mov.ft{background-size:contain;background-position:50%;animation:none}
 .tre .disc{grid-column:1/3;width:150px;margin:auto}.tre .disc .big{font-size:58px}.tre .disc span{font-size:13px}
 @keyframes mv{50%{background-position:100% 0}}
@@ -141,10 +143,10 @@ const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite
 const it=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const copy=o=>JSON.parse(JSON.stringify(o));
-const KEY='lamiascheda1',VER='scheda-3';
+const KEY='lamiascheda1',VER='scheda-4';
 
 /* ---------- dati ---------- */
-let S={schede:{},storico:{},sess:null,foto:{},dirty:{},tab:'oggi',day:null,draft:''};
+let S={schede:{},storico:{},sess:null,foto:{},video:{},dirty:{},tab:'oggi',day:null,draft:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let db=null,busy=false,tm=0,local=false;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
@@ -300,12 +302,20 @@ const mini=e=>{const i=imgsDi(e)[0];return i?`<img src="${src(i)}" alt="" loadin
 const SUOI=new Set(['plank','hip-thrust','squat-bulgaro','face-pull','gambe-sbarra','mountain-climber',...NUOVI].filter(x=>x!=='0081'));
 const web=n=>'https://www.google.com/search?udm=2&q='+encodeURIComponent(n+' esercizio palestra');
 const testa=e=>`${mini(e)||'<span>?</span>'}<b>${esc(e.nome.trim()?titolo(e):'Nuovo esercizio')}</b><i>${imgsDi(e).length?'Cambia':'Scegli'}</i>`;
+// video guida su YouTube: id del disegno -> id del video
+const VIDEO={hyperextensions:'hs_50rdUfxE','seated-leg-curl':'HiRWj3lka80','stacco-rumeno-manubri':'avFCLVJB0xs','rematore-petto-panca':'Msm1jBA-HEo','wide-grip-lat-pull-down':'P8QKoy5sjv8','seated-cable-rows':'9ibSoJ9q0Y8','curl-cavo-panca':'pxUtIiWT9Xo','bayesian-curl':'EEFoYDuvsv8','0081':'41yU2UySXNA','croci-cavi-inclinata':'mQiGyS2si_Y','bench-press-dumbbell':'KbwrKaZkrAQ','dumbbell-shoulder-press':'Gn9Qqz8yNmg','alzate-decubito':'Xj-lu2RmyWM','lateral-dumbbell-raises':'W3a6S3gRmaU','french-corda-nuca':'d_mzHOxefnI','pushdown-mono':'al0mpva9Jmw'};
+const idVideo=t=>/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/.exec(t)?.[1]||null;
+const cercaV=n=>'https://www.youtube.com/results?search_query='+encodeURIComponent(n+' esecuzione corretta');
+function bloccoV(k,voce,nome){ // k = chiave del video scelto dalla persona
+  const v=S.video[k]||VIDEO[voce],a=(h,t)=>`<a class="ghost va" href="${h}" target="_blank" rel="noopener">${t}</a>`;
+  return`<div class="vb"><div class="row">${v?(SOLO?`<button class="solid" data-a="play" data-v="${v}">Guarda il video</button>`:'')+a('https://www.youtube.com/watch?v='+v,'Apri su YouTube'):a(cercaV(nome),'Cerca il video su YouTube')}${SOLO?`<button class="link" data-a="altrov">${v?'Cambia video':'Aggiungi video'}</button>`:''}</div><div class="av" hidden><p>${v?`<a href="${cercaV(nome)}" target="_blank" rel="noopener">Cerca un altro video</a>, poi`:'Trova il video su YouTube,'} tocca Condividi, Copia link e incollalo qui.</p><input type="url" inputmode="url" placeholder="Link di YouTube" aria-label="Link del video"><div class="row"><button class="solid" data-a="salvav" data-v="${k}">Salva</button>${S.video[k]?`<button class="ghost" data-a="togliv" data-v="${k}">Togli il mio video</button>`:''}</div></div></div>`;
+}
 let scelto=null;
 const trovaEs=id=>S.sess?.es.find(e=>e.id===id)||days().flatMap(d=>d.es).find(e=>e.id===id);
 function apri(id){
   const e=trovaEs(id);if(!e)return;const x=voci(e),f=S.foto[id];scelto=id;
-  const uno=(i,n,t)=>`${x.length>1&&!f?`<h3 style="font-size:21px;margin:14px 0 6px">${esc(n)}</h3>`:''}${mov(i,n,'tabindex="-1"')}<img class="fermo" src="${src(i)}" alt="">${t?`<p>${esc(t)}</p>`:''}`;
-  $('es').innerHTML=`<h2>${esc(titolo(e))}</h2>${f?uno('foto:'+id,titolo(e),x.map(y=>y[3]).join(' ')||e.come):x.length?x.map(y=>uno(y[0],y[1],y[3])).join(''):`<p>${esc(e.come||'Non ho riconosciuto questo esercizio. Sceglilo dall\'elenco, oppure cercalo su Google.')}</p>`}${nota(e)?`<p class="muted" style="margin-top:8px">Nella scheda: ${esc(nota(e))}</p>`:''}<div class="row"><button class="solid" data-a="esno">Chiudi</button><button class="ghost" data-a="pick" data-v="${id}">${x.length?'Non è questo':'Scegli esercizio'}</button>${SOLO?`<label class="ghost fl">${f?'Cambia foto':'Metti una foto'}<input type="file" id="fe" accept="image/*"></label>${f?'<button class="ghost" data-a="viafoto">Togli la foto</button>':''}`:''}</div><p style="margin-top:14px"><a href="${web(titolo(e))}" target="_blank" rel="noopener">Cerca altre immagini su Google</a></p>${SOLO?'<p class="muted" style="font-size:14px;margin-top:4px">Se ne trovi una giusta, fai uno screenshot e aggiungilo con "Metti una foto".</p>':''}${!f&&x.some(y=>!SUOI.has(y[0]))?'<p class="cred">Disegno di <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>, ritagliato.</p>':''}`;
+  const uno=(i,n,t)=>`${x.length>1&&!f?`<h3 style="font-size:21px;margin:14px 0 6px">${esc(n)}</h3>`:''}${mov(i,n,'tabindex="-1"')}<img class="fermo" src="${src(i)}" alt="">${t?`<p>${esc(t)}</p>`:''}`,vk=y=>id+(x.length>1?'.'+y:'');
+  $('es').innerHTML=`<h2>${esc(titolo(e))}</h2>${f?uno('foto:'+id,titolo(e),x.map(y=>y[3]).join(' ')||e.come)+(x.length?x.map(y=>(x.length>1?`<h3 style="font-size:21px;margin-top:14px">${esc(y[1])}</h3>`:'')+bloccoV(vk(y[0]),y[0],y[1])).join(''):bloccoV(id,'',titolo(e))):x.length?x.map(y=>(f?'':uno(y[0],y[1],y[3]))+bloccoV(vk(y[0]),y[0],y[1])).join(''):`<p>${esc(e.come||'Non ho riconosciuto questo esercizio. Sceglilo dall\'elenco, oppure cercalo su Google.')}</p>${bloccoV(id,'',titolo(e))}`}${nota(e)?`<p class="muted" style="margin-top:8px">Nella scheda: ${esc(nota(e))}</p>`:''}<div class="row"><button class="solid" data-a="esno">Chiudi</button><button class="ghost" data-a="pick" data-v="${id}">${x.length?'Non è questo':'Scegli esercizio'}</button>${SOLO?`<label class="ghost fl">${f?'Cambia foto':'Metti una foto'}<input type="file" id="fe" accept="image/*"></label>${f?'<button class="ghost" data-a="viafoto">Togli la foto</button>':''}`:''}</div><p style="margin-top:14px"><a href="${web(titolo(e))}" target="_blank" rel="noopener">Cerca altre immagini su Google</a></p>${SOLO?'<p class="muted" style="font-size:14px;margin-top:4px">Se ne trovi una giusta, fai uno screenshot e aggiungilo con "Metti una foto".</p>':''}${!f&&x.some(y=>!SUOI.has(y[0]))?'<p class="cred">Disegno di <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>, ritagliato.</p>':''}`;
   if(!$('es').open)$('es').showModal();
 }
 // l'elenco occupa solo lo spazio sopra la tastiera; scorrendolo la tastiera si chiude
@@ -321,14 +331,14 @@ function griglia(){
 
 /* ---------- copia e passaggio tra le due versioni ---------- */
 const SOLO=document.documentElement.hasAttribute('data-solo'); // versione installata da GitHub, senza Claude
-const pacco=()=>JSON.stringify({lamiascheda:1,schede:S.schede,storico:S.storico,foto:S.foto});
+const pacco=()=>JSON.stringify({lamiascheda:1,schede:S.schede,storico:S.storico,foto:S.foto,video:S.video});
 function apriPacco(t){try{const o=JSON.parse(t.trim());return o?.lamiascheda&&o.schede&&typeof o.schede==='object'?o:null}catch{return null}}
 const buonGiorno=(d,i)=>d&&d.id===i&&/^\w+$/.test(i)&&Array.isArray(d.es)&&d.es.every(e=>e&&/^\w+$/.test(e.id)&&typeof e.nome==='string');
 const buonaSed=(h,i)=>h&&h.id===i&&/^\w+$/.test(i)&&h.inizio>0&&Array.isArray(h.es)&&h.es.every(e=>e&&Array.isArray(e.fatte));
 function unisciPacco(o,tutto){ // tutto = ripristino: il contenuto della copia vince
   let n=0,g=0,h=0;const ks=[];
   for(const[i,d]of Object.entries(o.schede)){if(!buonGiorno(d,i))continue;if(S.schede[i]&&!tutto){g++;continue}
-    d.es.forEach(e=>{e.serie=Math.min(30,Math.round(num(e.serie)||0));e.rec=Math.min(3600,Math.round(num(e.rec)||0));if(e.img&&!String(e.img).split('+').every(i=>DB.some(x=>x[0]===i)))delete e.img;const ft=o.foto?.[e.id];if(/^data:image\/jpeg;base64,[\w+\/=]+$/.test(ft||''))S.foto[e.id]=ft});
+    d.es.forEach(e=>{e.serie=Math.min(30,Math.round(num(e.serie)||0));e.rec=Math.min(3600,Math.round(num(e.rec)||0));if(e.img&&!String(e.img).split('+').every(i=>DB.some(x=>x[0]===i)))delete e.img;const ft=o.foto?.[e.id];for(const k in o.video||{})if((k===e.id||k.startsWith(e.id+'.'))&&/^[\w-]{11}$/.test(o.video[k]))S.video[k]=o.video[k];if(/^data:image\/jpeg;base64,[\w+\/=]+$/.test(ft||''))S.foto[e.id]=ft});
     d.nome=String(d.nome||'');d.ord=num(d.ord)||1;if(!S.schede[i]){const m=days().reduce((a,x)=>Math.max(a,x.ord),0);if(days().some(x=>x.ord===d.ord))d.ord=m+1}
     S.schede[i]=d;n++;ks.push('schede/'+i)}
   for(const[i,d]of Object.entries(o.storico||{}))if(buonaSed(d,i)&&!S.storico[i]){S.storico[i]=d;h++;ks.push('storico/'+i)}
@@ -515,6 +525,7 @@ setInterval(tick,200);
 let un=null,tt=0;
 function toast(t,u){un=u||null;const o=$('toast');o.firstElementChild.textContent=t;o.lastElementChild.hidden=!u;o.hidden=false;clearTimeout(tt);tt=setTimeout(()=>o.hidden=true,6000)}
 
+$('es').addEventListener('close',()=>{$('es').innerHTML=''}); // chiudendo si ferma anche il video
 /* ---------- comandi ---------- */
 const A={
   tab(b){S.tab=b.dataset.v;keep();scrollTo(0,0)},
@@ -547,6 +558,14 @@ const A={
   show(b){apri(b.dataset.v);return 1},
   esno(){$('es').close();return 1},
   pick(b){scelto=b.dataset.v;$('pq').value='';griglia();if($('es').open)$('es').close();$('pk').showModal();return 1},
+  play(b){
+    if(!navigator.onLine){toast('Per il video serve internet.');return 1}
+    document.querySelectorAll('#es iframe').forEach(x=>x.remove());
+    b.closest('.vb').insertAdjacentHTML('afterbegin',`<iframe src="https://www.youtube-nocookie.com/embed/${b.dataset.v}?autoplay=1&playsinline=1&rel=0&hl=it" title="Video guida" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`);
+    b.closest('.vb').scrollIntoView({block:'center'});return 1},
+  altrov(b){const a=b.closest('.vb').querySelector('.av');a.hidden=!a.hidden;return 1},
+  salvav(b){const i=b.closest('.av').querySelector('input'),v=idVideo(i.value);if(!v){i.value='';i.placeholder='Non è un link di YouTube';return 1}S.video[b.dataset.v]=v;keep();apri(scelto);return 1},
+  togliv(b){delete S.video[b.dataset.v];keep();apri(scelto);return 1},
   viafoto(){delete S.foto[scelto];keep();render();apri(scelto);return 1},
   pkno(){$('pk').close();return 1},
   set(b){const k=[];for(const d of days())for(const e of d.es)if(e.id===scelto){e.img=b.dataset.v;e.v=2;e.titolo='';k.push('schede/'+d.id)}
@@ -578,7 +597,7 @@ document.addEventListener('input',ev=>{
   if(t.dataset.k==='nome'){alta(t);const e=d.es[t.dataset.i];if(e.titolo||e.come){e.titolo='';e.come='';delete e.img}$('th-'+e.id).innerHTML=testa(e)}
   save('schede/'+d.id);
 });
-aggiorna();for(const i in S.foto)if(!trovaEs(i))delete S.foto[i];
+aggiorna();for(const i in S.foto)if(!trovaEs(i))delete S.foto[i];for(const i in S.video)if(!trovaEs(i.split('.')[0]))delete S.video[i];
 render();disegni();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){
