@@ -97,6 +97,10 @@ nav [aria-current=page]{color:var(--link)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin:12px 0 14px}
 .duo .disc{width:100%;margin:0}.duo .disc .big{font-size:clamp(60px,18vw,92px)}.duo .disc span{font-size:14px;margin-top:3px}
 .mov{display:block;width:100%;aspect-ratio:480/500;border:0;border-radius:14px;background:#fff no-repeat 0 0/200% 100%;animation:mv 2.2s step-end infinite}
+.ex{scroll-margin-top:72px;padding:10px 12px}.ex .in{padding-top:12px}.in>.row{justify-content:flex-start!important;gap:8px!important;margin:0 0 12px!important}.in>.row button{padding:0 14px!important}.az{display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:8px}.az button{padding:0 6px;font-size:15px;font-weight:500}.az :disabled{opacity:.35}.fatto,.nuovo{width:100%;margin-top:10px}
+.gg{display:flex;gap:8px;overflow-x:auto;position:sticky;top:0;z-index:3;background:var(--bg);margin:0 -18px;padding:10px 18px}.gg button{flex:none;border:1.5px solid var(--line);border-radius:10px;padding:0 14px;font-weight:600}.gg [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gn{flex-wrap:nowrap;margin-top:4px}.gn input{flex:1;font:700 24px "Barlow Condensed",sans-serif}
+.bx{border-top:1px solid var(--line);margin-top:0!important}.bx:first-of-type{margin-top:26px!important}.bx:last-of-type{border-bottom:1px solid var(--line)}.bx summary{font-weight:600;font-size:17px;min-height:54px;display:flex;align-items:center;cursor:pointer;color:var(--ink)!important}.bx[open]{padding-bottom:18px}.bx p{margin:0 0 12px}.bx textarea{min-height:150px;margin:0 0 10px}
 .cg{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.cg b{flex:1;font-size:17px;overflow-wrap:anywhere}.cg button{flex:none;padding:8px 14px}#cm{width:min(420px,92vw);max-height:84dvh}
 .vb{margin:12px 0 4px}.vb iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin-bottom:10px}.vb .row{margin-top:0;gap:8px}#es a.va{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:inherit}.av{background:var(--fill);border-radius:10px;padding:12px;margin-top:10px}.av[hidden]{display:none}.av input{margin:8px 0 10px}
 .duo .mov{position:relative}.duo .mov::after{content:"Video";position:absolute;right:8px;bottom:8px;background:#1b1413;color:#fff;font-size:14px;font-weight:600;line-height:1;padding:7px 9px;border-radius:8px}
@@ -107,7 +111,7 @@ nav [aria-current=page]{color:var(--link)}
 .list img{grid-row:1/3;width:84px;height:48px;object-fit:contain;background:#fff;border-radius:6px;display:block}
 .poi{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:12px;font-size:15px}.poi .mov{width:78px;min-height:0;flex:none;border-radius:10px}
 .cerca{display:block;text-align:center;color:#fff;font-weight:600;padding:8px;margin-bottom:8px}
-.ex .hd{display:grid;grid-template-columns:84px minmax(0,1fr);gap:0 10px;align-items:center;width:100%;text-align:left;padding:0;margin-bottom:8px}.hd b{font:700 23px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}.hd i{font-style:normal;font-weight:600;font-size:15px;color:var(--link)}.hd b,.hd i{grid-column:2}.hd img,.hd span{grid-column:1;grid-row:1/3}.hd img{width:84px;height:48px;object-fit:contain;background:#fff;border-radius:6px}
+.ex .hd{display:grid;grid-template-columns:84px minmax(0,1fr) 22px;gap:2px 10px;align-items:center;width:100%;text-align:left;padding:0}.hd svg{grid-column:3;grid-row:1/3;width:22px;height:22px;fill:none;stroke:var(--soft);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ap .hd svg{transform:rotate(180deg)}.hd b{font:700 23px/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}.hd i{font-style:normal;font-size:14px;line-height:1.3;color:var(--soft)}.hd b,.hd i{grid-column:2}.hd img,.hd span{grid-column:1;grid-row:1/3}.hd img{width:84px;height:48px;object-fit:contain;background:#fff;border-radius:6px}
 .hd span{display:grid;place-content:center;width:84px;height:48px;border:1px dashed var(--soft);border-radius:6px;font-weight:600}.nl{font-size:13px;color:var(--soft)}.nl textarea{display:block;color:var(--ink);font-size:16px;line-height:1.35;field-sizing:content;resize:none;overflow:hidden}
 .nota{background:#0000002e;border-radius:10px;padding:9px 12px;margin-top:10px;overflow-wrap:anywhere}.list .nt{overflow-wrap:anywhere}.list .pic .nt,.list .nt{grid-row:3}
 .foto{background:var(--fill);border-radius:12px;padding:16px;margin-top:16px}.foto p{margin:4px 0 12px}.fl{position:relative;display:inline-flex;align-items:center;min-height:44px;cursor:pointer}.fl input{position:absolute;inset:0;opacity:0;cursor:pointer}
@@ -145,10 +149,10 @@ const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite
 const it=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const copy=o=>JSON.parse(JSON.stringify(o));
-const KEY='lamiascheda1',VER='scheda-6';
+const KEY='lamiascheda1',VER='scheda-7';
 
 /* ---------- dati ---------- */
-let S={schede:{},storico:{},sess:null,foto:{},video:{},dirty:{},tab:'oggi',day:null,draft:''};
+let S={schede:{},storico:{},sess:null,gs:null,foto:{},video:{},dirty:{},tab:'oggi',day:null,draft:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let db=null,busy=false,tm=0,local=false;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
@@ -303,7 +307,7 @@ const movs=(e,a)=>imgsDi(e).map(i=>mov(i,titolo(e),a)).join('');
 const mini=e=>{const i=imgsDi(e)[0];return i?`<img src="${src(i)}" alt="" loading="lazy">`:''};
 const SUOI=new Set(['plank','hip-thrust','squat-bulgaro','face-pull','gambe-sbarra','mountain-climber',...NUOVI].filter(x=>x!=='0081'));
 const web=n=>'https://www.google.com/search?udm=2&q='+encodeURIComponent(n+' esercizio palestra');
-const testa=e=>`${mini(e)||'<span>?</span>'}<b>${esc(e.nome.trim()?titolo(e):'Nuovo esercizio')}</b><i>${imgsDi(e).length?'Cambia':'Scegli'}</i>`;
+const testa=e=>`${mini(e)||'<span>?</span>'}<b>${esc(e.nome.trim()?titolo(e):'Nuovo esercizio')}</b><i>${info(e)}</i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
 // video guida su YouTube: id del disegno -> id del video
 const VIDEO={hyperextensions:'hs_50rdUfxE','seated-leg-curl':'HiRWj3lka80','stacco-rumeno-manubri':'avFCLVJB0xs','rematore-petto-panca':'Msm1jBA-HEo','wide-grip-lat-pull-down':'P8QKoy5sjv8','seated-cable-rows':'9ibSoJ9q0Y8','curl-cavo-panca':'pxUtIiWT9Xo','bayesian-curl':'EEFoYDuvsv8','0081':'41yU2UySXNA','croci-cavi-inclinata':'mQiGyS2si_Y','bench-press-dumbbell':'KbwrKaZkrAQ','dumbbell-shoulder-press':'Gn9Qqz8yNmg','alzate-decubito':'Xj-lu2RmyWM','lateral-dumbbell-raises':'W3a6S3gRmaU','french-corda-nuca':'d_mzHOxefnI','pushdown-mono':'al0mpva9Jmw'};
 const idVideo=t=>/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})(?![\w-])/.exec(t)?.[1]||null;
@@ -344,6 +348,7 @@ function unisciPacco(o,tutto){ // tutto = ripristino: il contenuto della copia v
     d.nome=String(d.nome||'');d.ord=num(d.ord)||1;if(!S.schede[i]){const m=days().reduce((a,x)=>Math.max(a,x.ord),0);if(days().some(x=>x.ord===d.ord))d.ord=m+1}
     S.schede[i]=d;n++;ks.push('schede/'+i)}
   for(const[i,d]of Object.entries(o.storico||{}))if(buonaSed(d,i)&&!S.storico[i]){S.storico[i]=d;h++;ks.push('storico/'+i)}
+  const g1=ks.find(k=>k.startsWith('schede/'));if(g1&&!tutto)S.gs=g1.slice(7);aperto=null;
   if(ks.length)save(...ks);aggiorna();S.day=null;
   return n||h?`${plur(n,'giorno','giorni')} e ${plur(h,'allenamento','allenamenti')} ${n+h===1?'aggiunto':'aggiunti'}.${g?' '+(g===1?'1 giorno era già presente':g+' giorni erano già presenti')+': non l\'ho toccato.':''}`:g?'Era già tutto presente: non ho cambiato niente.':'Nella copia non ci sono dati.';
 }
@@ -513,7 +518,7 @@ Rispondi solo con JSON: {"giorni":[{"nome":"Giorno 1","esercizi":[{"nome":"","ti
     for(const g of arr(v?.giorni)){const es=arr(g.esercizi).filter(x=>x?.nome||x?.titolo).map(x=>{n++;if(x.rec==null)sr++;return{id:uid(),nome:String(x.nome||x.titolo).slice(0,300),serie:Math.min(30,Math.max(1,Math.round(num(x.serie)||3))),rip:String(x.rip??'10').slice(0,80),peso:unisci(arr(x.pesi).map(num)),rec:x.rec==null?90:Math.min(3600,Math.round(num(x.rec)||0)),...pulito(x)}});
       if(es.length){const d={id:uid(),nome:String(g.nome||'Giorno '+(o+1)).slice(0,60),ord:++o,es};S.schede[d.id]=d;ks.push('schede/'+d.id)}}
     if(!n)toast('Non ho trovato esercizi. Prova con una foto più nitida.');
-    else{S.day=null;if(testo)S.draft='';save(...ks);aggiorna();toast(`Ho aggiunto ${plur(n,'esercizio','esercizi')} in fondo. Controlla serie e pesi.${sr?' Dove il riposo non era scritto ho messo 90 secondi.':''}`)}
+    else{S.day=null;if(testo)S.draft='';S.gs=ks[0].slice(7);aperto=null;save(...ks);aggiorna();scrollTo(0,0);toast(`Ho aggiunto ${plur(n,'esercizio','esercizi')}. Controlla serie e pesi.${sr?' Dove il riposo non era scritto ho messo 90 secondi.':''}`)}
     return n>0;
   }catch(e){errore(e);return false}finally{lav='';render()}
 }
@@ -575,7 +580,7 @@ Squat 4x8 70kg rec 150
 Leg curl 3x12 35kg rec 75
 Rematore 4x10 45kg rec 90
 Curl bilanciere 3x12 20kg rec 60`;
-function addText(t){const r=parse(t);let o=days().reduce((a,d)=>Math.max(a,d.ord),0);r.days.forEach(d=>{d.ord=++o;S.schede[d.id]=d});if(r.days.length)save(...r.days.map(d=>'schede/'+d.id));return r}
+function addText(t){const r=parse(t);let o=days().reduce((a,d)=>Math.max(a,d.ord),0);r.days.forEach(d=>{d.ord=++o;S.schede[d.id]=d});if(r.days.length)S.gs=r.days[0].id,aperto=null;if(r.days.length)save(...r.days.map(d=>'schede/'+d.id));return r}
 
 /* ---------- disegno ---------- */
 function disc(seg,doneN,rest){
@@ -610,22 +615,27 @@ function vOggi(){
   return h+`<ul class="list w">${s.es.map((x,j)=>{const n=left(x);return`<li><button data-a="go" data-v="${j}" class="${j===s.cur?'now':''} ${n?'':'ok'} ${imgsDi(x).length?'pic':''}">${mini(x)}<b>${esc(titolo(x))}</b><small>${x.fatte.length?'Fatte: '+sets(x.fatte):info(x)}</small><span class="n">${n||'✓'}<i>${n?(n===1?'manca':'mancano'):'finito'}</i></span></button></li>`}).join('')}</ul>${s.es.some(x=>x.fatte.length)?'<div class="w"><button class="link" data-a="undoset">Annulla l\'ultima serie</button></div>':''}`;
 }
 const campo=(e,d,i,j)=>`<input id="peso${j}-${e.id}" data-d="${d}" data-i="${i}" data-k="peso" inputmode="decimal" aria-label="Peso ${j+1} in kg" placeholder="Peso ${j+1}" value="${it(listaPesi(e.peso)[j])}">`;
-const piede=()=>!days().length&&!hist().length&&!SOLO?'':SOLO?`<div class="foto"><h2>Copia di sicurezza</h2><p>I dati sono solo su questo iPhone. Se elimini l'app si perdono: salva una copia ogni tanto.</p><div class="row"><button class="solid" data-a="salvac">Salva una copia</button><label class="ghost fl">Ripristina<input type="file" id="fr" accept=".json,.txt,application/json,text/plain"></label></div></div>`
-:`<div class="foto"><h2>Passa all'app installata</h2><p>Copia la scheda e lo storico, poi incollali nell'app sulla schermata Home, in Scheda.</p><button class="solid" data-a="copia">Copia scheda</button><textarea id="cp2" hidden readonly aria-label="Dati da copiare" style="margin-top:10px"></textarea></div>`;
+const piede=()=>!days().length&&!hist().length&&!SOLO?'':SOLO?`<details class="bx"><summary>Copia di sicurezza</summary><p>I dati sono solo su questo iPhone. Se elimini l'app si perdono: salva una copia ogni tanto.</p><div class="row"><button class="solid" data-a="salvac">Salva una copia</button><label class="ghost fl">Ripristina<input type="file" id="fr" accept=".json,.txt,application/json,text/plain"></label></div></details>`
+:`<details class="bx"><summary>Passa all'app installata</summary><p>Copia la scheda e lo storico, poi incollali nell'app sulla schermata Home, in Scheda.</p><button class="solid" data-a="copia">Copia scheda</button><textarea id="cp2" hidden readonly aria-label="Dati da copiare" style="margin-top:10px"></textarea></details>`;
 async function salvaCopia(){
   const d=new Date(),n='scheda-'+[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),f=new File([pacco()],n+'.json',{type:'application/json'}),g=new File([pacco()],n+'.txt',{type:'text/plain'});
   for(const x of[f,g])if(navigator.canShare?.({files:[x]})){try{await navigator.share({files:[x]})}catch(e){if(e.name!=='AbortError')toast('Copia non riuscita. Riprova.')}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();
 }
+let aperto=null; // esercizio aperto in Scheda
+const giornoS=()=>S.schede[S.gs]||S.schede[S.day]||days()[0];
+function scheda1(e,i,x){
+  const a=aperto===e.id;
+  return`<div class="ex${a?' ap':''}" id="ex-${e.id}"><button class="hd" id="th-${e.id}" data-a="tocca" data-v="${e.id}" aria-expanded="${a}">${testa(e)}</button>${a?`<div class="in"><div class="row"><button class="ghost" data-a="pick" data-v="${e.id}">Cambia esercizio</button><button class="ghost" data-a="show" data-v="${e.id}">Come si fa</button></div><label class="nl">Come è scritto nella scheda<textarea class="nm" rows="1" id="n-${e.id}" data-d="${x.id}" data-i="${i}" data-k="nome" placeholder="Per esempio: panca inclinata manubri">${esc(e.nome)}</textarea></label><div class="f4">${[['serie','Serie','numeric'],['rip','Ripetizioni','text'],['rec','Riposo sec','numeric']].map(([k,l,im])=>`<label>${l}<input id="${k}-${e.id}" data-d="${x.id}" data-i="${i}" data-k="${k}" inputmode="${im}" value="${esc(e[k])}"></label>`).join('')}</div><p class="pl">Pesi in kg, uno per serie. L'ultimo vale anche per le serie dopo.</p><div class="pw">${Array.from({length:Math.max(2,listaPesi(e.peso).length)},(_,j)=>campo(e,x.id,i,j)).join('')}<button data-a="piup" data-d="${x.id}" data-i="${i}">+ Peso</button></div><div class="az"><button data-a="up" data-d="${x.id}" data-i="${i}" ${i?'':'disabled'}>Su</button><button data-a="giu" data-d="${x.id}" data-i="${i}" ${i<x.es.length-1?'':'disabled'}>Giù</button><button data-a="cm" data-d="${x.id}" data-i="${i}">Copia o sposta</button><button data-a="dele" data-d="${x.id}" data-i="${i}">Elimina</button></div><button class="solid fatto" data-a="tocca" data-v="${e.id}">Fatto</button></div>`:''}</div>`;
+}
 function vScheda(){
-  const d=days();
-  return`<div class="w page"><h1>La tua scheda</h1><p class="muted">${S.sess?"Le modifiche valgono dal prossimo allenamento, non da quello in corso.":'Si salva da sola mentre scrivi.'}${local?' In questa finestra i dati restano solo su questo dispositivo.':''}</p>
-${ai?`<div class="foto"><h2>Carica la scheda</h2><p>Una foto del foglio, uno screenshot, un PDF o un file Word: Claude legge esercizi, serie, pesi e note.</p>${lav?`<p role="status"><b>${lav}</b></p>`:`<div class="row"><label class="solid fl">Scegli foto o file<input type="file" id="ff" accept="image/*,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple></label>${ignoti().length?`<button class="ghost" data-a="ric">Riconosci ${plur(ignoti().length,'esercizio','esercizi')}</button>`:''}</div>`}</div>`:SOLO?`<div class="foto"><h2>Carica la scheda</h2><p>Una foto del foglio, uno screenshot, un PDF o un file Word.</p>${lav?`<p role="status"><b>${lav}</b></p>`:`<label class="solid fl">Scegli foto o file<input type="file" id="ff" accept="image/*,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple></label>`}</div>`:''}
-<details class="paste" ${d.length?'':'open'}><summary>Incolla la scheda o il testo di una foto</summary><p class="muted">Dalla foto: aprila in Foto, tieni premuto sul testo, tocca Copia e incollalo qui. Puoi incollare anche la scheda copiata dalla versione con Claude. Un esercizio per riga, per esempio: Panca piana 4x8 60kg rec 90. Una riga vuota prima di ogni giorno.</p><textarea id="tx" aria-label="Testo della scheda" placeholder="Giorno A&#10;Panca piana 4x8 60kg rec 90&#10;Plank 3x45s rec 60">${esc(S.draft)}</textarea><button class="solid" data-a="imp">Leggi la scheda</button></details>
-${d.map((x,di)=>`<section class="day"><div class="row"><input id="d-${x.id}" data-d="${x.id}" aria-label="Nome del giorno" placeholder="Nome del giorno" value="${esc(x.nome)}"><button class="link" data-a="deld" data-d="${x.id}">Elimina</button></div>
-${x.es.map((e,i)=>`<div class="ex"><button class="hd" id="th-${e.id}" data-a="pick" data-v="${e.id}">${testa(e)}</button><label class="nl">Come è scritto nella scheda<textarea class="nm" rows="1" id="n-${e.id}" data-d="${x.id}" data-i="${i}" data-k="nome" placeholder="Per esempio: panca inclinata manubri">${esc(e.nome)}</textarea></label><div class="f4">${[['serie','Serie','numeric'],['rip','Ripetizioni','text'],['rec','Riposo sec','numeric']].map(([k,l,im])=>`<label>${l}<input id="${k}-${e.id}" data-d="${x.id}" data-i="${i}" data-k="${k}" inputmode="${im}" value="${esc(e[k])}"></label>`).join('')}</div><p class="pl">Pesi in kg, uno per serie. L'ultimo vale anche per le serie dopo.</p><div class="pw">${Array.from({length:Math.max(2,listaPesi(e.peso).length)},(_,j)=>campo(e,x.id,i,j)).join('')}<button data-a="piup" data-d="${x.id}" data-i="${i}">+ Peso</button></div><div class="row">${i?`<button data-a="up" data-d="${x.id}" data-i="${i}">Sposta su</button>`:''}<button data-a="cm" data-d="${x.id}" data-i="${i}">Copia o sposta</button><button data-a="dele" data-d="${x.id}" data-i="${i}">Elimina</button></div></div>`).join('')}
-<p style="margin-top:10px"><button class="ghost" data-a="adde" data-d="${x.id}">Aggiungi esercizio</button></p></section>`).join('')}
-<p style="margin-top:28px"><button class="${d.length?'ghost':'solid'}" data-a="addd">Aggiungi un giorno</button></p>${piede()}<p class="muted" style="font-size:14px;margin-top:24px">Il nome chiaro e il disegno si scelgono da soli. Se non sono giusti, tocca il nome e scegli quello esatto.</p><p class="muted" style="font-size:14px;margin-top:8px">Versione ${VER.split('-')[1]}</p></div>`;
+  const d=days(),x=giornoS(),ig=ai?ignoti().length:0;
+  return`<div class="w page sc"><h1>La tua scheda</h1>${S.sess?'<p class="muted">Le modifiche valgono dal prossimo allenamento, non da quello in corso.</p>':''}${local?'<p class="muted">In questa finestra i dati restano solo su questo dispositivo.</p>':''}
+${d.length?`<div class="gg" role="group" aria-label="Giorni">${d.map(y=>`<button data-a="gs" data-v="${y.id}" aria-pressed="${y===x}">${esc(y.nome||'Senza nome')}</button>`).join('')}<button data-a="addd" aria-label="Aggiungi un giorno">+ Giorno</button></div>`:''}
+${x?`<div class="row gn"><input id="d-${x.id}" data-d="${x.id}" aria-label="Nome del giorno" placeholder="Nome del giorno" value="${esc(x.nome)}"><button class="link" data-a="deld" data-d="${x.id}">Elimina</button></div>${ig&&!lav?`<p style="margin-top:10px"><button class="ghost" data-a="ric">Riconosci ${plur(ig,'esercizio','esercizi')}</button></p>`:''}
+${x.es.map((e,i)=>scheda1(e,i,x)).join('')}<button class="solid nuovo" data-a="adde" data-d="${x.id}">+ Aggiungi esercizio</button>`:''}
+<details class="bx paste" ${d.length&&!S.draft&&!lav?'':'open'}><summary>Carica una scheda nuova</summary>${lav?`<p role="status"><b>${lav}</b></p>`:ai||SOLO?`<p>Una foto del foglio, uno screenshot, un PDF o un file Word.${ai?' Claude legge esercizi, serie, pesi e note.':''}</p><label class="solid fl">Scegli foto o file<input type="file" id="ff" accept="image/*,.pdf,.docx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain" multiple></label>`:''}<p style="margin-top:16px">${SOLO?'Oppure incolla qui il testo, o la scheda copiata dalla versione con Claude.':'Oppure incolla qui il testo.'} Un esercizio per riga, per esempio: Panca piana 4x8 60kg rec 90. Una riga vuota prima di ogni giorno.</p><textarea id="tx" aria-label="Testo della scheda" placeholder="Giorno A&#10;Panca piana 4x8 60kg rec 90&#10;Plank 3x45s rec 60">${esc(S.draft)}</textarea><div class="row"><button class="solid" data-a="imp">Leggi la scheda</button>${S.draft?'<button class="ghost" data-a="vuota">Svuota</button>':''}</div></details>
+${d.length?'':'<p style="margin-top:14px"><button class="ghost" data-a="addd">Scrivila a mano</button></p>'}${piede()}<p class="muted" style="font-size:14px;margin-top:20px">Versione ${VER.split('-')[1]}</p></div>`;
 }
 function pesi(){ // per ogni esercizio: ultimo peso, peso della volta prima, massimo
   const o={};
@@ -678,12 +688,16 @@ const A={
   copia(){copiaTutto();return 1},
   salvac(){salvaCopia();return 1},
   ric(){riconosci();return 1},
-  imp(){const tx=$('tx').value,pk=apriPacco(tx);if(pk){toast(unisciPacco(pk));S.draft='';keep();return}if(ai&&tx.trim()){if(!lav)leggi(tx).then(ok=>{if(!ok&&parse(tx).days.length){addText(tx);S.draft='';S.day=null;keep();render();toast('Ho letto il testo senza Claude. Controlla che sia giusto.')}});return 1}const r=addText($('tx').value);if(!r.days.length){toast('Non ho trovato esercizi. Scrivili così: Squat 4x8 70kg rec 120');return 1}S.draft='';S.day=null;keep();toast(r.warn.length?'Controlla serie e ripetizioni di: '+r.warn.join(', '):'Scheda letta. Controlla che sia tutto giusto.')},
-  addd(){const d={id:uid(),nome:'Giorno '+String.fromCharCode(65+days().length%26),ord:days().reduce((a,x)=>Math.max(a,x.ord),0)+1,es:[]};S.schede[d.id]=d;save('schede/'+d.id)},
-  adde(b){const d=S.schede[b.dataset.d],e={id:uid(),nome:'',serie:3,rip:'10',peso:'',rec:90};d.es.push(e);save('schede/'+d.id);render();$('n-'+e.id).focus();return 1},
+  imp(){const tx=$('tx').value,pk=apriPacco(tx);if(pk){toast(unisciPacco(pk));S.draft='';keep();scrollTo(0,0);return}if(ai&&tx.trim()){if(!lav)leggi(tx).then(ok=>{if(!ok&&parse(tx).days.length){addText(tx);S.draft='';S.day=null;keep();render();toast('Ho letto il testo senza Claude. Controlla che sia giusto.')}});return 1}const r=addText($('tx').value);if(!r.days.length){toast('Non ho trovato esercizi. Scrivili così: Squat 4x8 70kg rec 120');return 1}S.draft='';S.day=null;keep();toast(r.warn.length?'Controlla serie e ripetizioni di: '+r.warn.join(', '):'Scheda letta. Controlla che sia tutto giusto.')},
+  gs(b){S.gs=b.dataset.v;aperto=null;keep()},
+  tocca(b){const v=b.dataset.v,y=$('ex-'+v).getBoundingClientRect().top;aperto=aperto===v?null:v;render();const e=$('ex-'+v),k=e.getBoundingClientRect().top;scrollBy(0,k-(aperto||y<70?Math.max(y,70):y));if(aperto){const q=e.getBoundingClientRect();if(q.bottom>innerHeight-90)e.scrollIntoView({block:'start'})}return 1},
+  giu(b){const d=S.schede[b.dataset.d],i=+b.dataset.i;d.es.splice(i+1,0,...d.es.splice(i,1));save('schede/'+d.id)},
+  vuota(){S.draft='';keep()},
+  addd(){const d={id:uid(),nome:'Giorno '+String.fromCharCode(65+days().length%26),ord:days().reduce((a,x)=>Math.max(a,x.ord),0)+1,es:[]};S.schede[d.id]=d;S.gs=d.id;aperto=null;save('schede/'+d.id)},
+  adde(b){const d=S.schede[b.dataset.d],e={id:uid(),nome:'',serie:3,rip:'10',peso:'',rec:90};d.es.push(e);aperto=e.id;save('schede/'+d.id);render();$('ex-'+e.id).scrollIntoView({block:'start'});$('n-'+e.id).focus({preventScroll:true});return 1},
   up(b){const d=S.schede[b.dataset.d],i=+b.dataset.i;d.es.splice(i-1,0,...d.es.splice(i,1));save('schede/'+d.id)},
   dele(b){const d=S.schede[b.dataset.d],i=+b.dataset.i,[e]=d.es.splice(i,1);save('schede/'+d.id);toast('Esercizio eliminato',()=>{S.schede[d.id]?.es.splice(i,0,e);save('schede/'+d.id)})},
-  deld(b){const d=S.schede[b.dataset.d];delete S.schede[d.id];save('schede/'+d.id);toast('Giorno eliminato',()=>{S.schede[d.id]=d;save('schede/'+d.id)})},
+  deld(b){const d=S.schede[b.dataset.d];delete S.schede[d.id];S.gs=null;save('schede/'+d.id);toast('Giorno eliminato',()=>{S.schede[d.id]=d;S.gs=d.id;save('schede/'+d.id)})},
   delh(b){const h=S.storico[b.dataset.v];delete S.storico[h.id];save('storico/'+h.id);toast('Allenamento eliminato',()=>{S.storico[h.id]=h;save('storico/'+h.id)})},
   show(b){apri(b.dataset.v);return 1},
   esno(){$('es').close();return 1},
@@ -706,7 +720,7 @@ const A={
     if(b.dataset.m==='1'){
       da.es.splice(i,1);a.es.push(e);k.push('schede/'+da.id);save(...k);
       toast('Spostato in '+nome,()=>{const j=a.es.indexOf(e);if(j<0)return;a.es.splice(j,1);da.es.splice(i,0,e);save(...k)});return}
-    const n={...copy(e),id:uid()};a===da?a.es.splice(i+1,0,n):a.es.push(n);
+    const n={...copy(e),id:uid()};aperto=null;a===da?a.es.splice(i+1,0,n):a.es.push(n);
     if(S.foto[e.id])S.foto[n.id]=S.foto[e.id];
     for(const v in S.video)if(v===e.id||v.startsWith(e.id+'.'))S.video[n.id+v.slice(e.id.length)]=S.video[v];
     if(!keep()){delete S.foto[n.id];keep()}
@@ -740,7 +754,8 @@ document.addEventListener('input',ev=>{
   if(!d)return;
   if(t.dataset.k){const e=d.es[t.dataset.i],k=t.dataset.k;e[k]=k==='serie'?Math.min(30,Math.round(num(t.value)||0)):k==='rec'?Math.min(3600,Math.round(num(t.value)||0)):k==='peso'?unisci([...t.parentElement.querySelectorAll('input')].map(x=>num(x.value))):t.value}
   else d.nome=t.value;
-  if(t.dataset.k==='nome'){alta(t);const e=d.es[t.dataset.i];if(e.titolo||e.come){e.titolo='';e.come='';delete e.img}$('th-'+e.id).innerHTML=testa(e)}
+  if(t.dataset.k==='nome'){alta(t);const e=d.es[t.dataset.i];if(e.titolo||e.come){e.titolo='';e.come='';delete e.img}}
+  if(t.dataset.k){const e=d.es[t.dataset.i];$('th-'+e.id).innerHTML=testa(e)}
   save('schede/'+d.id);
 });
 aggiorna();for(const i in S.foto)if(!trovaEs(i))delete S.foto[i];for(const i in S.video)if(!trovaEs(i.split('.')[0]))delete S.video[i];
