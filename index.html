@@ -12,10 +12,11 @@
 <meta name="apple-mobile-web-app-title" content="Scheda">
 <meta name="theme-color" content="#c9201a">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#171413);--ink:light-dark(#1b1413,#f6efed);--soft:light-dark(#6a5d5a,#b3a5a1);--line:light-dark(#e6dedc,#3a312f);--fill:light-dark(#f5f0ef,#241e1c);--red:light-dark(#c9201a,#a31914);--redd:light-dark(#8f120e,#6b0e0a);--blue:light-dark(#1550a8,#123f86);--blued:light-dark(#0c3474,#0a2858);--link:light-dark(#b81a15,#ff8f86)}
+:root{--sb:env(safe-area-inset-bottom,0px);color-scheme:light dark;--bg:light-dark(#fff,#171413);--ink:light-dark(#1b1413,#f6efed);--soft:light-dark(#6a5d5a,#b3a5a1);--line:light-dark(#e6dedc,#3a312f);--fill:light-dark(#f5f0ef,#241e1c);--red:light-dark(#c9201a,#a31914);--redd:light-dark(#8f120e,#6b0e0a);--blue:light-dark(#1550a8,#123f86);--blued:light-dark(#0c3474,#0a2858);--link:light-dark(#b81a15,#ff8f86)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@media(display-mode:standalone){:root{--sb:max(env(safe-area-inset-bottom,0px),26px)}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + var(--sb))}
 h1,h2,h3,.big,.cta{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border:0;background:none;touch-action:manipulation}
@@ -88,7 +89,7 @@ details.h summary{padding:14px 0;cursor:pointer;list-style:none}
 details.h summary::-webkit-details-marker{display:none}
 details.h b{font-size:18px;display:block}
 details.h ul{margin:0 0 8px;padding:0;list-style:none}details.h li{padding:5px 0}
-nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:var(--sb);z-index:5}
 nav div{display:grid;grid-template-columns:repeat(3,1fr);max-width:640px;margin:auto}
 nav button{min-height:60px;font-weight:600;color:var(--soft);font-size:15px}
 nav svg{display:block;margin:0 auto 2px;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
@@ -110,10 +111,12 @@ nav [aria-current=page]{color:var(--link)}
 #es,#pk{width:min(460px,94vw);padding:16px;max-height:88dvh}
 #es .mov{max-width:340px;margin:0 auto 12px}#es .fermo{display:none;width:100%;border-radius:10px}#es a{color:var(--link);font-weight:600}
 #es .cred{font-size:13px;color:var(--soft);margin-top:14px}#es .cred a{font-weight:400}
-#pk[open]{display:flex;flex-direction:column}#pg{overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-#pg button{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:14px;line-height:1.2;font-weight:500}#pg img{width:100%;aspect-ratio:960/500;background:#fff;border-radius:6px;display:block;margin-bottom:5px}
+#pk{margin:0 auto;top:calc(var(--vt,0px) + 8px);bottom:auto;height:calc(var(--vh,100dvh) - 16px);max-height:none;padding:14px 14px 0;overflow:hidden}
+#pk[open]{display:flex;flex-direction:column}#pk>*{flex:none}#pk #ps{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-top:10px;padding-bottom:calc(64px + var(--sb))}
+#pg button{display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:8px 0;border-bottom:1px solid var(--line);text-align:left;font-size:17px;line-height:1.25;font-weight:600}
+#pg img{flex:none;width:116px;height:60px;object-fit:contain;background:#fff;border-radius:6px;display:block}
 @media (prefers-reduced-motion:reduce){#es .mov{display:none}#es .fermo{display:block;margin-bottom:12px}}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;z-index:6}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(74px + var(--sb));max-width:600px;margin:auto;background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;z-index:6}
 #toast[hidden]{display:none}#toast button{font-weight:600;text-decoration:underline}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:22px;width:min(340px,88vw)}
 dialog::backdrop{background:#000a}dialog h2{font-size:28px;margin-bottom:8px}dialog .row{margin-top:18px}
@@ -127,7 +130,7 @@ dialog::backdrop{background:#000a}dialog h2{font-size:28px;margin-bottom:8px}dia
 <div id="toast" role="status" hidden><span></span><button data-a="undo">Annulla</button></div>
 <dialog id="dlg"><h2>Terminare adesso?</h2><p id="dt"></p><div class="row"><button class="solid" data-a="endyes">Termina e salva</button><button class="ghost" data-a="endno">Continua</button></div></dialog>
 <dialog id="es"></dialog>
-<dialog id="pk"><div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap"><h2 style="margin:0">Che esercizio è?</h2><button class="link" data-a="pkno">Chiudi</button></div><input id="pq" type="search" placeholder="Cerca, per esempio curl" aria-label="Cerca un esercizio" style="margin-top:8px"><div id="pg"></div></dialog>
+<dialog id="pk"><div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap"><h2 style="margin:0">Che esercizio è?</h2><button class="link" data-a="pkno">Chiudi</button></div><input id="pq" type="search" enterkeyhint="done" autocomplete="off" autocorrect="off" placeholder="Cerca, per esempio curl" aria-label="Cerca un esercizio" style="margin-top:8px"><div id="ps"><div id="pg"></div></div></dialog>
 <script src="esercizi.js"></script>
 <script>
 {
@@ -138,7 +141,7 @@ const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite
 const it=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const copy=o=>JSON.parse(JSON.stringify(o));
-const KEY='lamiascheda1',VER='scheda-2';
+const KEY='lamiascheda1',VER='scheda-3';
 
 /* ---------- dati ---------- */
 let S={schede:{},storico:{},sess:null,foto:{},dirty:{},tab:'oggi',day:null,draft:''};
@@ -305,9 +308,15 @@ function apri(id){
   $('es').innerHTML=`<h2>${esc(titolo(e))}</h2>${f?uno('foto:'+id,titolo(e),x.map(y=>y[3]).join(' ')||e.come):x.length?x.map(y=>uno(y[0],y[1],y[3])).join(''):`<p>${esc(e.come||'Non ho riconosciuto questo esercizio. Sceglilo dall\'elenco, oppure cercalo su Google.')}</p>`}${nota(e)?`<p class="muted" style="margin-top:8px">Nella scheda: ${esc(nota(e))}</p>`:''}<div class="row"><button class="solid" data-a="esno">Chiudi</button><button class="ghost" data-a="pick" data-v="${id}">${x.length?'Non è questo':'Scegli esercizio'}</button>${SOLO?`<label class="ghost fl">${f?'Cambia foto':'Metti una foto'}<input type="file" id="fe" accept="image/*"></label>${f?'<button class="ghost" data-a="viafoto">Togli la foto</button>':''}`:''}</div><p style="margin-top:14px"><a href="${web(titolo(e))}" target="_blank" rel="noopener">Cerca altre immagini su Google</a></p>${SOLO?'<p class="muted" style="font-size:14px;margin-top:4px">Se ne trovi una giusta, fai uno screenshot e aggiungilo con "Metti una foto".</p>':''}${!f&&x.some(y=>!SUOI.has(y[0]))?'<p class="cred">Disegno di <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>, ritagliato.</p>':''}`;
   if(!$('es').open)$('es').showModal();
 }
+// l'elenco occupa solo lo spazio sopra la tastiera; scorrendolo la tastiera si chiude
+const vv=window.visualViewport,spazio=()=>{const t=document.documentElement.style;t.setProperty('--vh',vv.height+'px');t.setProperty('--vt',vv.offsetTop+'px')};
+if(vv){vv.addEventListener('resize',spazio);vv.addEventListener('scroll',spazio);spazio()}
+$('ps').addEventListener('touchmove',()=>{if(document.activeElement===$('pq'))$('pq').blur()},{passive:true});
+$('pq').addEventListener('keydown',e=>{if(e.key==='Enter')$('pq').blur()});
 function griglia(){
+  $('ps').scrollTop=0;
   const q=toks($('pq').value),l=DB.filter(x=>{const t=toks(x[1]+' '+x[2].join(' '));return q.every(w=>t.some(y=>y.startsWith(w)))});
-  $('pg').innerHTML=l.map(x=>`<button data-a="set" data-v="${x[0]}"><img src="${src(x[0])}" alt="" loading="lazy">${esc(x[1])}</button>`).join('')+'<button data-a="set" data-v="">Non è in elenco</button>';
+  $('pg').innerHTML=l.map(x=>`<button data-a="set" data-v="${x[0]}"><img src="${src(x[0])}" alt="" loading="lazy"><span>${esc(x[1])}</span></button>`).join('')+'<button data-a="set" data-v="">Non è in elenco</button>';
 }
 
 /* ---------- copia e passaggio tra le due versioni ---------- */
