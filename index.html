@@ -97,6 +97,7 @@ nav [aria-current=page]{color:var(--link)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin:12px 0 14px}
 .duo .disc{width:100%;margin:0}.duo .disc .big{font-size:clamp(60px,18vw,92px)}.duo .disc span{font-size:14px;margin-top:3px}
 .mov{display:block;width:100%;aspect-ratio:480/500;border:0;border-radius:14px;background:#fff no-repeat 0 0/200% 100%;animation:mv 2.2s step-end infinite}
+.cg{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.cg b{flex:1;font-size:17px;overflow-wrap:anywhere}.cg button{flex:none;padding:8px 14px}#cm{width:min(420px,92vw);max-height:84dvh}
 .vb{margin:12px 0 4px}.vb iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000;margin-bottom:10px}.vb .row{margin-top:0;gap:8px}#es a.va{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:inherit}.av{background:var(--fill);border-radius:10px;padding:12px;margin-top:10px}.av[hidden]{display:none}.av input{margin:8px 0 10px}
 .duo .mov{position:relative}.duo .mov::after{content:"Video";position:absolute;right:8px;bottom:8px;background:#1b1413;color:#fff;font-size:14px;font-weight:600;line-height:1;padding:7px 9px;border-radius:8px}
 .mov.ft{background-size:contain;background-position:50%;animation:none}
@@ -132,6 +133,7 @@ dialog::backdrop{background:#000a}dialog h2{font-size:28px;margin-bottom:8px}dia
 <div id="toast" role="status" hidden><span></span><button data-a="undo">Annulla</button></div>
 <dialog id="dlg"><h2>Terminare adesso?</h2><p id="dt"></p><div class="row"><button class="solid" data-a="endyes">Termina e salva</button><button class="ghost" data-a="endno">Continua</button></div></dialog>
 <dialog id="es"></dialog>
+<dialog id="cm"></dialog>
 <dialog id="pk"><div class="row" style="justify-content:space-between;margin:0;flex-wrap:nowrap"><h2 style="margin:0">Che esercizio è?</h2><button class="link" data-a="pkno">Chiudi</button></div><input id="pq" type="search" enterkeyhint="done" autocomplete="off" autocorrect="off" placeholder="Cerca, per esempio curl" aria-label="Cerca un esercizio" style="margin-top:8px"><div id="ps"><div id="pg"></div></div></dialog>
 <script src="esercizi.js"></script>
 <script>
@@ -143,7 +145,7 @@ const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite
 const it=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const copy=o=>JSON.parse(JSON.stringify(o));
-const KEY='lamiascheda1',VER='scheda-4';
+const KEY='lamiascheda1',VER='scheda-5';
 
 /* ---------- dati ---------- */
 let S={schede:{},storico:{},sess:null,foto:{},video:{},dirty:{},tab:'oggi',day:null,draft:''};
@@ -493,7 +495,7 @@ function vScheda(){
 ${ai?`<div class="foto"><h2>Dalla foto della scheda</h2><p>Fotografa il foglio o usa uno screenshot: Claude legge esercizi, serie, pesi e note.</p>${lav?`<p role="status"><b>${lav}</b></p>`:`<div class="row"><label class="solid fl">Scegli la foto<input type="file" id="ff" accept="image/*" multiple></label>${ignoti().length?`<button class="ghost" data-a="ric">Riconosci ${plur(ignoti().length,'esercizio','esercizi')}</button>`:''}</div>`}</div>`:''}
 <details class="paste" ${d.length?'':'open'}><summary>Incolla la scheda o il testo di una foto</summary><p class="muted">Dalla foto: aprila in Foto, tieni premuto sul testo, tocca Copia e incollalo qui. Puoi incollare anche la scheda copiata dalla versione con Claude. Un esercizio per riga, per esempio: Panca piana 4x8 60kg rec 90. Una riga vuota prima di ogni giorno.</p><textarea id="tx" aria-label="Testo della scheda" placeholder="Giorno A&#10;Panca piana 4x8 60kg rec 90&#10;Plank 3x45s rec 60">${esc(S.draft)}</textarea><button class="solid" data-a="imp">Leggi la scheda</button></details>
 ${d.map((x,di)=>`<section class="day"><div class="row"><input id="d-${x.id}" data-d="${x.id}" aria-label="Nome del giorno" placeholder="Nome del giorno" value="${esc(x.nome)}"><button class="link" data-a="deld" data-d="${x.id}">Elimina</button></div>
-${x.es.map((e,i)=>`<div class="ex"><button class="hd" id="th-${e.id}" data-a="pick" data-v="${e.id}">${testa(e)}</button><label class="nl">Come è scritto nella scheda<textarea class="nm" rows="1" id="n-${e.id}" data-d="${x.id}" data-i="${i}" data-k="nome" placeholder="Per esempio: panca inclinata manubri">${esc(e.nome)}</textarea></label><div class="f4">${[['serie','Serie','numeric'],['rip','Ripetizioni','text'],['rec','Riposo sec','numeric']].map(([k,l,im])=>`<label>${l}<input id="${k}-${e.id}" data-d="${x.id}" data-i="${i}" data-k="${k}" inputmode="${im}" value="${esc(e[k])}"></label>`).join('')}</div><p class="pl">Pesi in kg, uno per serie. L'ultimo vale anche per le serie dopo.</p><div class="pw">${Array.from({length:Math.max(2,listaPesi(e.peso).length)},(_,j)=>campo(e,x.id,i,j)).join('')}<button data-a="piup" data-d="${x.id}" data-i="${i}">+ Peso</button></div><div class="row">${i?`<button data-a="up" data-d="${x.id}" data-i="${i}">Sposta su</button>`:''}<button data-a="dele" data-d="${x.id}" data-i="${i}">Elimina</button></div></div>`).join('')}
+${x.es.map((e,i)=>`<div class="ex"><button class="hd" id="th-${e.id}" data-a="pick" data-v="${e.id}">${testa(e)}</button><label class="nl">Come è scritto nella scheda<textarea class="nm" rows="1" id="n-${e.id}" data-d="${x.id}" data-i="${i}" data-k="nome" placeholder="Per esempio: panca inclinata manubri">${esc(e.nome)}</textarea></label><div class="f4">${[['serie','Serie','numeric'],['rip','Ripetizioni','text'],['rec','Riposo sec','numeric']].map(([k,l,im])=>`<label>${l}<input id="${k}-${e.id}" data-d="${x.id}" data-i="${i}" data-k="${k}" inputmode="${im}" value="${esc(e[k])}"></label>`).join('')}</div><p class="pl">Pesi in kg, uno per serie. L'ultimo vale anche per le serie dopo.</p><div class="pw">${Array.from({length:Math.max(2,listaPesi(e.peso).length)},(_,j)=>campo(e,x.id,i,j)).join('')}<button data-a="piup" data-d="${x.id}" data-i="${i}">+ Peso</button></div><div class="row">${i?`<button data-a="up" data-d="${x.id}" data-i="${i}">Sposta su</button>`:''}<button data-a="cm" data-d="${x.id}" data-i="${i}">Copia o sposta</button><button data-a="dele" data-d="${x.id}" data-i="${i}">Elimina</button></div></div>`).join('')}
 <p style="margin-top:10px"><button class="ghost" data-a="adde" data-d="${x.id}">Aggiungi esercizio</button></p></section>`).join('')}
 <p style="margin-top:28px"><button class="${d.length?'ghost':'solid'}" data-a="addd">Aggiungi un giorno</button></p>${piede()}<p class="muted" style="font-size:14px;margin-top:24px">Il nome chiaro e il disegno si scelgono da soli. Se non sono giusti, tocca il nome e scegli quello esatto.</p><p class="muted" style="font-size:14px;margin-top:8px">Versione ${VER.split('-')[1]}</p></div>`;
 }
@@ -566,6 +568,22 @@ const A={
   altrov(b){const a=b.closest('.vb').querySelector('.av');a.hidden=!a.hidden;return 1},
   salvav(b){const i=b.closest('.av').querySelector('input'),v=idVideo(i.value);if(!v){i.value='';i.placeholder='Non è un link di YouTube';return 1}S.video[b.dataset.v]=v;keep();apri(scelto);return 1},
   togliv(b){delete S.video[b.dataset.v];keep();apri(scelto);return 1},
+  cm(b){
+    const da=b.dataset.d,e=S.schede[da].es[b.dataset.i],l=days();
+    $('cm').innerHTML=`<h2>${esc(e.nome.trim()?titolo(e):'Nuovo esercizio')}</h2><p class="muted">In quale giorno lo metto?</p>${l.map(d=>`<div class="cg"><b>${esc(d.nome||'Senza nome')}</b><button class="solid" data-a="cmv" data-d="${da}" data-i="${b.dataset.i}" data-v="${d.id}" data-m="0">${d.id===da?'Duplica':'Copia'}</button>${d.id===da?'':`<button class="ghost" data-a="cmv" data-d="${da}" data-i="${b.dataset.i}" data-v="${d.id}" data-m="1">Sposta</button>`}</div>`).join('')}${l.length<2?'<p class="muted" style="margin-top:12px">Per copiarlo altrove, prima aggiungi un altro giorno.</p>':''}<div class="row"><button class="ghost" data-a="cmno">Annulla</button></div>`;
+    $('cm').showModal();return 1},
+  cmno(){$('cm').close();return 1},
+  cmv(b){
+    const da=S.schede[b.dataset.d],a=S.schede[b.dataset.v],i=+b.dataset.i,e=da.es[i],k=['schede/'+a.id],nome=a.nome||'Senza nome';$('cm').close();
+    if(b.dataset.m==='1'){
+      da.es.splice(i,1);a.es.push(e);k.push('schede/'+da.id);save(...k);
+      toast('Spostato in '+nome,()=>{const j=a.es.indexOf(e);if(j<0)return;a.es.splice(j,1);da.es.splice(i,0,e);save(...k)});return}
+    const n={...copy(e),id:uid()};a===da?a.es.splice(i+1,0,n):a.es.push(n);
+    if(S.foto[e.id])S.foto[n.id]=S.foto[e.id];
+    for(const v in S.video)if(v===e.id||v.startsWith(e.id+'.'))S.video[n.id+v.slice(e.id.length)]=S.video[v];
+    if(!keep()){delete S.foto[n.id];keep()}
+    save(...k);
+    toast(a===da?'Duplicato':'Copiato in '+nome,()=>{const j=a.es.indexOf(n);if(j>=0){a.es.splice(j,1);save(...k)}})},
   viafoto(){delete S.foto[scelto];keep();render();apri(scelto);return 1},
   pkno(){$('pk').close();return 1},
   set(b){const k=[];for(const d of days())for(const e of d.es)if(e.id===scelto){e.img=b.dataset.v;e.v=2;e.titolo='';k.push('schede/'+d.id)}
