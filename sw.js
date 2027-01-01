@@ -1,6 +1,6 @@
 // Tiene l'app sul telefono: si apre anche senza internet.
 // A ogni modifica aumentare il numero qui e in VER dentro index.html: devono essere uguali.
-const VERSIONE='scheda-1',FILE=['./','esercizi.js','disegni.js','font.css','manifest.webmanifest','icona.png','icona-512.png'];
+const VERSIONE='scheda-2',FILE=['./','esercizi.js','disegni.js','font.css','manifest.webmanifest','icona.png','icona-512.png'];
 async function scarica(f){const r=await fetch(f+'?v='+VERSIONE,{cache:'reload'});if(!r.ok)throw new Error(f);return r}
 async function installa(){
   const nuovi=await Promise.all(FILE.map(async f=>[f,await scarica(f)]));

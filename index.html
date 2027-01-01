@@ -96,6 +96,8 @@ nav [aria-current=page]{color:var(--link)}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;margin:12px 0 14px}
 .duo .disc{width:100%;margin:0}.duo .disc .big{font-size:clamp(60px,18vw,92px)}.duo .disc span{font-size:14px;margin-top:3px}
 .mov{display:block;width:100%;aspect-ratio:480/500;border:0;border-radius:14px;background:#fff no-repeat 0 0/200% 100%;animation:mv 2.2s step-end infinite}
+.mov.ft{background-size:contain;background-position:50%;animation:none}
+.tre .disc{grid-column:1/3;width:150px;margin:auto}.tre .disc .big{font-size:58px}.tre .disc span{font-size:13px}
 @keyframes mv{50%{background-position:100% 0}}
 .list .pic{grid-template-columns:84px minmax(0,1fr) auto}.list .pic b,.list .pic small{grid-column:2}.list .pic .n{grid-column:3}
 .list img{grid-row:1/3;width:84px;height:48px;object-fit:contain;background:#fff;border-radius:6px;display:block}
@@ -136,13 +138,13 @@ const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite
 const it=n=>n==null?'':String(Math.round(n*100)/100).replace('.',',');
 const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const copy=o=>JSON.parse(JSON.stringify(o));
-const KEY='lamiascheda1',VER='scheda-1';
+const KEY='lamiascheda1',VER='scheda-2';
 
 /* ---------- dati ---------- */
-let S={schede:{},storico:{},sess:null,dirty:{},tab:'oggi',day:null,draft:''};
+let S={schede:{},storico:{},sess:null,foto:{},dirty:{},tab:'oggi',day:null,draft:''};
 try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
 let db=null,busy=false,tm=0,local=false;
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}};
 const val=k=>{const[a,b]=k.split('/');return a==='stato'?{s:S.sess}:S[a][b]};
 function save(...ks){ks.forEach(k=>S.dirty[k]=uid());keep();clearTimeout(tm);tm=setTimeout(flush,600)}
 async function flush(){
@@ -243,21 +245,45 @@ function simile(w,n){if(w===n)return 1;if(/\d/.test(w+n))return 0;
   if(n.length>=5&&w.startsWith(n))return .8;
   const m=w.length>=8?2:w.length>=5?1:0;return m&&lev(w,n,m)<=m?.75:0}
 const cache=new Map();
-function cerca(txt){
-  const t=toksN(txt);let b=null,bs=0;
+function gradi(txt){ // "panca a 50" = panca inclinata
+  const t=toksN(txt),m=/panca\D{0,12}?(\d{2})(?![\d,.]*\s*kg)/i.exec(txt);
+  if(m&&+m[1]>=15&&+m[1]<=65&&!/piana/i.test(txt)&&!t.includes('inclinat'))t.push('inclinat');return t;
+}
+function alias(t){
+  let b=null,bs=0;
   for(const a of ALIAS){let q=0;for(const w of a.t){let m=0;for(const n of t)m=Math.max(m,simile(w,n));if(!m){q=0;break}q+=m}if(q>bs){bs=q;b=a}}
-  return b&&t.some(w=>DIVERSI.has(w)&&!b.t.includes(w))?null:b?.id??null;
+  return b;
+}
+function cerca(txt){const t=gradi(txt),b=alias(t);return b&&t.some(w=>DIVERSI.has(w)&&!b.t.includes(w))?null:b?.id??null}
+const SUPER=/\bsuper\s*-?\s*(?:set|serie)\b:?/i;
+function coppia(txt){ // superserie: cerca un esercizio, toglie le sue parole e cerca l'altro
+  const c=txt.replace(SUPER,' ').replace(/\d+\s*x\s*\d.*$/i,' '),p=c.split('+').filter(x=>x.trim()).map(cerca).filter(Boolean);
+  if(p.length>1)return[...new Set(p)].slice(0,2).join('+');
+  let t=gradi(c);const o=[];
+  for(let k=0;k<2;k++){const b=alias(t);if(!b)break;if(!o.includes(b.id))o.push(b.id);
+    for(const w of b.t){const i=t.findIndex(n=>simile(w,n)>0);if(i>=0)t.splice(i,1)}}
+  return o.join('+')||null;
 }
 // separa il nome dell'esercizio dalle indicazioni del trainer
 const TAGLIO=/\s*(?:[+(,;:]|\s[-–]\s|\b(?:focus|mantien\w*|manten\w*|mantengo|tieni|tenendo|tenere|fermo|ferma|fermata|pausa|isometri\w*|cluster|rest\s*pause|drop\w*|stripping|superset|super\s*serie|rpe|rir|tut|tempo|picco|peak|lent[oa] in|con\s+\d|ogni)\b|\b\d+\s*(?:[x×]|serie|rep|rip)).*$/i;
 const nucleo=n=>{const c=String(n).replace(/\s+/g,' ').trim(),k=c.replace(TAGLIO,'').trim();return k.length>2||Object.hasOwn(SIGLE,k.toLowerCase())?k:c};
-function trova(n){if(!cache.has(n))cache.set(n,cerca(nucleo(n))||cerca(n));return cache.get(n)}
+function trova(n){if(!cache.has(n))cache.set(n,SUPER.test(n)?coppia(n):cerca(nucleo(n))||cerca(n));return cache.get(n)}
 const imgDi=e=>e.img===''?null:e.img||trova(e.nome);
+const voci=e=>(imgDi(e)||'').split('+').map(i=>DB.find(y=>y[0]===i)).filter(Boolean); // due voci nelle superserie
+const imgsDi=e=>S.foto[e.id]?['foto:'+e.id]:voci(e).map(x=>x[0]);
+// disegni aggiunti dopo: sostituiscono quelli approssimativi scelti prima, una volta sola per esercizio
+const NUOVI=new Set(['0081','bayesian-curl','curl-cavo-panca','french-corda-nuca','pushdown-mono','alzate-decubito','croci-cavi-inclinata','rematore-petto-panca','stacco-rumeno-manubri']);
+function aggiorna(){
+  const k=[],f=e=>{if(e.v===2)return false;e.v=2;const c=trova(e.nome);if(e.img!==undefined&&c&&c!==e.img&&c.split('+').some(x=>NUOVI.has(x)))e.img=c;return true};
+  for(const d of days())if(d.es.map(f).some(Boolean))k.push('schede/'+d.id);
+  if(S.sess&&S.sess.es.map(f).some(Boolean))k.push('stato/corrente');
+  if(k.length)save(...k);
+}
 const maiu=s=>s?s[0].toUpperCase()+s.slice(1):s;
 // titolo chiaro da mostrare; il testo della scheda resta sotto come nota
-function titolo(e){if(e.titolo)return e.titolo;const x=DB.find(y=>y[0]===imgDi(e));return x?x[1]:maiu(nucleo(e.nome))||'Senza nome'}
+function titolo(e){if(e.titolo)return e.titolo;const x=voci(e);return x.length?x.map(y=>y[1]).join(' + '):maiu(nucleo(e.nome))||'Senza nome'}
 function nota(e){const n=e.nome.trim(),k=s=>toks(s).sort().join(' ');return k(n)===k(titolo(e))?'':n}
-const URLS={},src=i=>URLS[i]||'data:,';
+const URLS={},src=i=>i.startsWith('foto:')?S.foto[i.slice(5)]||'data:,':URLS[i]||'data:,';
 function disegni(){ // arrivano dopo la prima schermata, cosi' l'app si apre subito
   const t=document.createElement('script');t.src='disegni.js';
   t.onload=()=>{for(const k in self.DISEGNI)URLS[k]=URL.createObjectURL(new Blob([Uint8Array.from(atob(self.DISEGNI[k]),c=>c.charCodeAt(0))],{type:'image/webp'}));
@@ -265,16 +291,18 @@ function disegni(){ // arrivano dopo la prima schermata, cosi' l'app si apre sub
     if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName))addEventListener('focusout',()=>setTimeout(go,300),{once:true});else go()};
   document.body.append(t);
 }
-const mov=(i,nm,a='')=>`<button class="mov" ${a} style="background-image:url('${src(i)}')" aria-label="Come si fa: ${esc(nm)}"></button>`;
-const mini=e=>{const i=imgDi(e);return i?`<img src="${src(i)}" alt="" loading="lazy">`:''};
-const SUOI=new Set(['plank','hip-thrust','squat-bulgaro','face-pull','gambe-sbarra','mountain-climber']);
+const mov=(i,nm,a='')=>`<button class="mov${i.startsWith('foto:')?' ft':''}" ${a} style="background-image:url('${src(i)}')" aria-label="Come si fa: ${esc(nm)}"></button>`;
+const movs=(e,a)=>imgsDi(e).map(i=>mov(i,titolo(e),a)).join('');
+const mini=e=>{const i=imgsDi(e)[0];return i?`<img src="${src(i)}" alt="" loading="lazy">`:''};
+const SUOI=new Set(['plank','hip-thrust','squat-bulgaro','face-pull','gambe-sbarra','mountain-climber',...NUOVI].filter(x=>x!=='0081'));
 const web=n=>'https://www.google.com/search?udm=2&q='+encodeURIComponent(n+' esercizio palestra');
-const testa=e=>`${mini(e)||'<span>?</span>'}<b>${esc(e.nome.trim()?titolo(e):'Nuovo esercizio')}</b><i>${imgDi(e)?'Cambia':'Scegli'}</i>`;
+const testa=e=>`${mini(e)||'<span>?</span>'}<b>${esc(e.nome.trim()?titolo(e):'Nuovo esercizio')}</b><i>${imgsDi(e).length?'Cambia':'Scegli'}</i>`;
 let scelto=null;
 const trovaEs=id=>S.sess?.es.find(e=>e.id===id)||days().flatMap(d=>d.es).find(e=>e.id===id);
 function apri(id){
-  const e=trovaEs(id);if(!e)return;const i=imgDi(e),x=DB.find(y=>y[0]===i);scelto=id;
-  $('es').innerHTML=`<h2>${esc(titolo(e))}</h2>${x?`${mov(i,titolo(e),'tabindex="-1"')}<img class="fermo" src="${src(i)}" alt=""><p>${esc(x[3])}</p>${nota(e)?`<p class="muted" style="margin-top:8px">Nella scheda: ${esc(nota(e))}</p>`:''}`:`<p>${esc(e.come||'Non ho riconosciuto questo esercizio. Sceglilo dall\'elenco o cercalo su Google.')}</p>${nota(e)?`<p class="muted" style="margin-top:8px">Nella scheda: ${esc(nota(e))}</p>`:''}`}<div class="row"><button class="solid" data-a="esno">Chiudi</button><button class="ghost" data-a="pick" data-v="${id}">${x?'Non è questo':'Scegli esercizio'}</button></div><p style="margin-top:14px"><a href="${web(titolo(e))}" target="_blank" rel="noopener">Cerca altre immagini su Google</a></p>${x?SUOI.has(i)?'':'<p class="cred">Disegno di <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>, ritagliato.</p>':''}`;
+  const e=trovaEs(id);if(!e)return;const x=voci(e),f=S.foto[id];scelto=id;
+  const uno=(i,n,t)=>`${x.length>1&&!f?`<h3 style="font-size:21px;margin:14px 0 6px">${esc(n)}</h3>`:''}${mov(i,n,'tabindex="-1"')}<img class="fermo" src="${src(i)}" alt="">${t?`<p>${esc(t)}</p>`:''}`;
+  $('es').innerHTML=`<h2>${esc(titolo(e))}</h2>${f?uno('foto:'+id,titolo(e),x.map(y=>y[3]).join(' ')||e.come):x.length?x.map(y=>uno(y[0],y[1],y[3])).join(''):`<p>${esc(e.come||'Non ho riconosciuto questo esercizio. Sceglilo dall\'elenco, oppure cercalo su Google.')}</p>`}${nota(e)?`<p class="muted" style="margin-top:8px">Nella scheda: ${esc(nota(e))}</p>`:''}<div class="row"><button class="solid" data-a="esno">Chiudi</button><button class="ghost" data-a="pick" data-v="${id}">${x.length?'Non è questo':'Scegli esercizio'}</button>${SOLO?`<label class="ghost fl">${f?'Cambia foto':'Metti una foto'}<input type="file" id="fe" accept="image/*"></label>${f?'<button class="ghost" data-a="viafoto">Togli la foto</button>':''}`:''}</div><p style="margin-top:14px"><a href="${web(titolo(e))}" target="_blank" rel="noopener">Cerca altre immagini su Google</a></p>${SOLO?'<p class="muted" style="font-size:14px;margin-top:4px">Se ne trovi una giusta, fai uno screenshot e aggiungilo con "Metti una foto".</p>':''}${!f&&x.some(y=>!SUOI.has(y[0]))?'<p class="cred">Disegno di <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, licenza <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.it" target="_blank" rel="noopener">CC BY-SA 4.0</a>, ritagliato.</p>':''}`;
   if(!$('es').open)$('es').showModal();
 }
 function griglia(){
@@ -284,18 +312,18 @@ function griglia(){
 
 /* ---------- copia e passaggio tra le due versioni ---------- */
 const SOLO=document.documentElement.hasAttribute('data-solo'); // versione installata da GitHub, senza Claude
-const pacco=()=>JSON.stringify({lamiascheda:1,schede:S.schede,storico:S.storico});
+const pacco=()=>JSON.stringify({lamiascheda:1,schede:S.schede,storico:S.storico,foto:S.foto});
 function apriPacco(t){try{const o=JSON.parse(t.trim());return o?.lamiascheda&&o.schede&&typeof o.schede==='object'?o:null}catch{return null}}
 const buonGiorno=(d,i)=>d&&d.id===i&&/^\w+$/.test(i)&&Array.isArray(d.es)&&d.es.every(e=>e&&/^\w+$/.test(e.id)&&typeof e.nome==='string');
 const buonaSed=(h,i)=>h&&h.id===i&&/^\w+$/.test(i)&&h.inizio>0&&Array.isArray(h.es)&&h.es.every(e=>e&&Array.isArray(e.fatte));
 function unisciPacco(o,tutto){ // tutto = ripristino: il contenuto della copia vince
   let n=0,g=0,h=0;const ks=[];
   for(const[i,d]of Object.entries(o.schede)){if(!buonGiorno(d,i))continue;if(S.schede[i]&&!tutto){g++;continue}
-    d.es.forEach(e=>{e.serie=Math.min(30,Math.round(num(e.serie)||0));e.rec=Math.min(3600,Math.round(num(e.rec)||0));if(e.img&&!DB.some(x=>x[0]===e.img))delete e.img});
+    d.es.forEach(e=>{e.serie=Math.min(30,Math.round(num(e.serie)||0));e.rec=Math.min(3600,Math.round(num(e.rec)||0));if(e.img&&!String(e.img).split('+').every(i=>DB.some(x=>x[0]===i)))delete e.img;const ft=o.foto?.[e.id];if(/^data:image\/jpeg;base64,[\w+\/=]+$/.test(ft||''))S.foto[e.id]=ft});
     d.nome=String(d.nome||'');d.ord=num(d.ord)||1;if(!S.schede[i]){const m=days().reduce((a,x)=>Math.max(a,x.ord),0);if(days().some(x=>x.ord===d.ord))d.ord=m+1}
     S.schede[i]=d;n++;ks.push('schede/'+i)}
   for(const[i,d]of Object.entries(o.storico||{}))if(buonaSed(d,i)&&!S.storico[i]){S.storico[i]=d;h++;ks.push('storico/'+i)}
-  if(ks.length)save(...ks);S.day=null;
+  if(ks.length)save(...ks);aggiorna();S.day=null;
   return n||h?`${plur(n,'giorno','giorni')} e ${plur(h,'allenamento','allenamenti')} ${n+h===1?'aggiunto':'aggiunti'}.${g?' '+(g===1?'1 giorno era già presente':g+' giorni erano già presenti')+': non l\'ho toccato.':''}`:g?'Era già tutto presente: non ho cambiato niente.':'Nella copia non ci sono dati.';
 }
 async function copiaTutto(){
@@ -313,14 +341,14 @@ const REGOLE=()=>`Le schede italiane sono piene di sigle e note del trainer (Hpx
 Per ogni esercizio:
 - "nome": il testo esatto scritto nella scheda, con le note
 - "titolo": nome breve e chiaro in italiano, senza note, massimo 5 parole
-- "id": l'id dell'elenco SOLO se e' lo stesso esercizio con lo stesso attrezzo, altrimenti null
+- "id": l'id dell'elenco SOLO se e' lo stesso esercizio con lo stesso attrezzo, altrimenti null; per una superserie due id uniti da +
 - "come": una frase semplice che spiega il movimento
 Elenco id = nome:
 ${ELENCO()}`;
 const errore=e=>toast(e?.code==='not_granted'?'Permesso negato: posso leggere solo il testo scritto o incollato.':e?.code==='rate_limited'?'Troppe richieste. Riprova tra qualche minuto.':'Lettura non riuscita. Riprova, oppure incolla il testo.');
 const arr=x=>Array.isArray(x)?x:[];
-const pulito=x=>({titolo:String(x.titolo||'').slice(0,80),come:String(x.come||'').slice(0,300),...(DB.some(y=>y[0]===x.id)?{img:x.id}:{img:''})});
-async function riduci(f){const b=await createImageBitmap(f),k=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((a,z)=>c.toBlob(x=>x?a(x):z(Error()),'image/jpeg',.88))}
+const pulito=x=>({titolo:String(x.titolo||'').slice(0,80),come:String(x.come||'').slice(0,300),...(x.id&&String(x.id).split('+').every(i=>DB.some(y=>y[0]===i.trim()))?{img:String(x.id).replace(/\s/g,'')}:{img:''})});
+async function riduci(f,max=1800,q=.88){const b=await createImageBitmap(f),k=Math.min(1,max/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise((a,z)=>c.toBlob(x=>x?a(x):z(Error()),'image/jpeg',q))}
 async function leggi(testo,files){
   lav=files?'Sto leggendo la foto. Può volerci un minuto.':'Sto leggendo la scheda. Può volerci un minuto.';render();
   try{
@@ -336,7 +364,7 @@ Rispondi solo con JSON: {"giorni":[{"nome":"Giorno 1","esercizi":[{"nome":"","ti
     for(const g of arr(v?.giorni)){const es=arr(g.esercizi).filter(x=>x?.nome||x?.titolo).map(x=>{n++;if(x.rec==null)sr++;return{id:uid(),nome:String(x.nome||x.titolo).slice(0,300),serie:Math.min(30,Math.max(1,Math.round(num(x.serie)||3))),rip:String(x.rip??'10').slice(0,80),peso:unisci(arr(x.pesi).map(num)),rec:x.rec==null?90:Math.min(3600,Math.round(num(x.rec)||0)),...pulito(x)}});
       if(es.length){const d={id:uid(),nome:String(g.nome||'Giorno '+(o+1)).slice(0,60),ord:++o,es};S.schede[d.id]=d;ks.push('schede/'+d.id)}}
     if(!n)toast('Non ho trovato esercizi. Prova con una foto più nitida.');
-    else{S.day=null;if(testo)S.draft='';save(...ks);toast(`Ho aggiunto ${plur(n,'esercizio','esercizi')} in fondo. Controlla serie e pesi.${sr?' Dove il riposo non era scritto ho messo 90 secondi.':''}`)}
+    else{S.day=null;if(testo)S.draft='';save(...ks);aggiorna();toast(`Ho aggiunto ${plur(n,'esercizio','esercizi')} in fondo. Controlla serie e pesi.${sr?' Dove il riposo non era scritto ho messo 90 secondi.':''}`)}
     return n>0;
   }catch(e){errore(e);return false}finally{lav='';render()}
 }
@@ -347,7 +375,7 @@ ${REGOLE()}
 Rispondi solo con JSON: {"esercizi":[{"n":0,"titolo":"","id":null,"come":""}]}
 Esercizi: ${JSON.stringify(l.map((e,n)=>({n,nome:e.nome})))}`);
     for(const x of arr(v?.esercizi)){const e=l[x?.n];if(e)Object.assign(e,pulito(x))}
-    save(...days().map(d=>'schede/'+d.id));toast('Fatto. Controlla che i nomi siano giusti.');
+    save(...days().map(d=>'schede/'+d.id));aggiorna();toast('Fatto. Controlla che i nomi siano giusti.');
   }catch(e){errore(e)}finally{lav='';render()}
 }
 
@@ -422,15 +450,15 @@ function vOggi(){
     if(!d.length)return`<section class="hero"><div class="w"><h1>Inserisci la tua scheda</h1><div class="disc">${disc(4,0)}<div><b class="big">0</b><span>esercizi</span></div></div><button class="cta" data-a="tab" data-v="scheda">Inserisci la scheda</button></div></section><div class="w page"><p>Scrivi gli esercizi con serie, ripetizioni, peso e riposo. Poi l'app ti guida: conta le serie che mancano e fa partire il riposo.</p><p><button class="link" data-a="esempio">Prova con una scheda di esempio</button></p></div>`;
     if(!S.schede[S.day])S.day=nextDay();
     const x=S.schede[S.day],es=x.es.filter(e=>e.nome.trim()&&e.serie>0),n=es.reduce((a,e)=>a+e.serie,0);
-    return`<section class="hero"><div class="w"><h1>${esc(x.nome||'Senza nome')}</h1><div class="disc">${disc(Math.max(1,es.length),0)}<div><b class="big">${n}</b><span>serie, ${plur(es.length,'esercizio','esercizi')}</span></div></div>${n?'<button class="cta" data-a="start">Inizia allenamento</button>':'<button class="cta" data-a="tab" data-v="scheda">Aggiungi esercizi</button>'}</div></section>${d.length>1?`<div class="days">${d.map(y=>`<button data-a="day" data-v="${y.id}" aria-pressed="${y.id===S.day}">${esc(y.nome||'Senza nome')}</button>`).join('')}</div>`:''}<ul class="list w">${es.map(e=>`<li><button data-a="show" data-v="${e.id}" class="${imgDi(e)?'pic':''}">${mini(e)}<b>${esc(titolo(e))}</b><small>${info(e)}</small>${nota(e)?`<small class="nt">${esc(nota(e))}</small>`:''}</button></li>`).join('')}</ul>`;
+    return`<section class="hero"><div class="w"><h1>${esc(x.nome||'Senza nome')}</h1><div class="disc">${disc(Math.max(1,es.length),0)}<div><b class="big">${n}</b><span>serie, ${plur(es.length,'esercizio','esercizi')}</span></div></div>${n?'<button class="cta" data-a="start">Inizia allenamento</button>':'<button class="cta" data-a="tab" data-v="scheda">Aggiungi esercizi</button>'}</div></section>${d.length>1?`<div class="days">${d.map(y=>`<button data-a="day" data-v="${y.id}" aria-pressed="${y.id===S.day}">${esc(y.nome||'Senza nome')}</button>`).join('')}</div>`:''}<ul class="list w">${es.map(e=>`<li><button data-a="show" data-v="${e.id}" class="${imgsDi(e).length?'pic':''}">${mini(e)}<b>${esc(titolo(e))}</b><small>${info(e)}</small>${nota(e)?`<small class="nt">${esc(nota(e))}</small>`:''}</button></li>`).join('')}</ul>`;
   }
-  const e=s.es[s.cur],im=imgDi(e),nt=nota(e)?`<p class="nota">${esc(nota(e))}</p>`:'',l=left(e),T=tot(s),i=e.fatte.length,t=target(e,i),pv=last(e);
+  const e=s.es[s.cur],im=imgsDi(e).length,nt=nota(e)?`<p class="nota">${esc(nota(e))}</p>`:'',l=left(e),T=tot(s),i=e.fatte.length,t=target(e,i),pv=last(e);
   const top=`<div class="top"><span>${esc(s.nome)}: ${T===1?'manca 1 serie':'mancano '+T+' serie'} in tutto</span><button data-a="end">Termina</button></div>`;
   let h;
-  if(s.rest)h=`<section class="hero rest"><div class="w">${top}<h1>Riposo</h1><div class="disc">${disc(1,1,true)}<div><b class="big t" id="clk" role="timer"></b></div></div><div class="two"><button data-a="rest" data-v="-15">−15 secondi</button><button data-a="rest" data-v="15">+15 secondi</button></div><button class="cta" data-a="skip">Salta il riposo</button><div class="poi">${im?mov(im,titolo(e),`data-a="show" data-v="${e.id}"`):''}<span><b>Poi ${esc(titolo(e))}</b><br>serie ${i+1} di ${e.serie}: ${esc(t)}${isNum(t)?' rip.':''}${e.cp?' con '+it(e.cp)+' kg':''}</span></div>${wl?'':'<p class="hint" id="scr">Tieni lo schermo acceso per sentire il segnale.</p>'}</div></section>`;
-  else h=`<section class="hero"><div class="w">${top}<h1>${esc(titolo(e))}</h1>${nt}${im?`<div class="duo">${mov(im,titolo(e),`data-a="show" data-v="${e.id}"`)}`:''}<div class="disc">${disc(e.serie,i)}<div><b class="big">${l}</b><span>${l===1?'serie mancante':'serie mancanti'}</span></div></div>${im?'</div>':`<button class="cerca" style="margin:0 auto 8px" data-a="show" data-v="${e.id}">Come si fa?</button>`}${l?`<div class="steps"><div><label for="cr">${isNum(t)?'Ripetizioni, '+esc(t):'Obiettivo'}</label>${isNum(t)?`<div class="st"><button data-a="r" data-v="-1" aria-label="Una ripetizione in meno">−</button><input id="cr" inputmode="numeric" value="${e.cr??''}"><button data-a="r" data-v="1" aria-label="Una ripetizione in più">+</button></div>`:`<div class="fix">${esc(t)}</div>`}</div><div><label for="cp">${pesiDi(e).length>1?'Peso '+((e.ip||0)+1)+' in kg':'Peso in kg'}</label><div class="st"><button data-a="p" data-v="-2.5" aria-label="2,5 kg in meno">−</button><input id="cp" inputmode="decimal" placeholder="–" value="${it(e.cp)}"><button data-a="p" data-v="2.5" aria-label="2,5 kg in più">+</button></div></div></div><div class="pesi">${e.cps.length>1?e.cps.map((_,j)=>`<button id="pc${j}" data-a="pw" data-v="${j}" aria-pressed="${j===(e.ip||0)}">${etic(e,j)}</button>`).join(''):''}${e.cps.length<6?`<button data-a="piu">+ ${e.cps.length>1?'Peso':'Secondo peso'}</button>`:''}</div><button class="cta${flash?' go':''}" data-a="done">Serie ${i+1} fatta</button>`:'<p class="hint">Esercizio completato. Scegline un altro qui sotto.</p>'}${pv?`<p class="hint">Ultima volta: ${sets(pv.fatte)}</p>`:''}</div></section>`;
+  if(s.rest)h=`<section class="hero rest"><div class="w">${top}<h1>Riposo</h1><div class="disc">${disc(1,1,true)}<div><b class="big t" id="clk" role="timer"></b></div></div><div class="two"><button data-a="rest" data-v="-15">−15 secondi</button><button data-a="rest" data-v="15">+15 secondi</button></div><button class="cta" data-a="skip">Salta il riposo</button><div class="poi">${im?movs(e,`data-a="show" data-v="${e.id}"`):''}<span><b>Poi ${esc(titolo(e))}</b><br>serie ${i+1} di ${e.serie}: ${esc(t)}${isNum(t)?' rip.':''}${e.cp?' con '+it(e.cp)+' kg':''}</span></div>${wl?'':'<p class="hint" id="scr">Tieni lo schermo acceso per sentire il segnale.</p>'}</div></section>`;
+  else h=`<section class="hero"><div class="w">${top}<h1>${esc(titolo(e))}</h1>${nt}${im?`<div class="duo${im>1?' tre':''}">${movs(e,`data-a="show" data-v="${e.id}"`)}`:''}<div class="disc">${disc(e.serie,i)}<div><b class="big">${l}</b><span>${l===1?'serie mancante':'serie mancanti'}</span></div></div>${im?'</div>':`<button class="cerca" style="margin:0 auto 8px" data-a="show" data-v="${e.id}">Come si fa?</button>`}${l?`<div class="steps"><div><label for="cr">${isNum(t)?'Ripetizioni, '+esc(t):'Obiettivo'}</label>${isNum(t)?`<div class="st"><button data-a="r" data-v="-1" aria-label="Una ripetizione in meno">−</button><input id="cr" inputmode="numeric" value="${e.cr??''}"><button data-a="r" data-v="1" aria-label="Una ripetizione in più">+</button></div>`:`<div class="fix">${esc(t)}</div>`}</div><div><label for="cp">${pesiDi(e).length>1?'Peso '+((e.ip||0)+1)+' in kg':'Peso in kg'}</label><div class="st"><button data-a="p" data-v="-2.5" aria-label="2,5 kg in meno">−</button><input id="cp" inputmode="decimal" placeholder="–" value="${it(e.cp)}"><button data-a="p" data-v="2.5" aria-label="2,5 kg in più">+</button></div></div></div><div class="pesi">${e.cps.length>1?e.cps.map((_,j)=>`<button id="pc${j}" data-a="pw" data-v="${j}" aria-pressed="${j===(e.ip||0)}">${etic(e,j)}</button>`).join(''):''}${e.cps.length<6?`<button data-a="piu">+ ${e.cps.length>1?'Peso':'Secondo peso'}</button>`:''}</div><button class="cta${flash?' go':''}" data-a="done">Serie ${i+1} fatta</button>`:'<p class="hint">Esercizio completato. Scegline un altro qui sotto.</p>'}${pv?`<p class="hint">Ultima volta: ${sets(pv.fatte)}</p>`:''}</div></section>`;
   flash=false;
-  return h+`<ul class="list w">${s.es.map((x,j)=>{const n=left(x);return`<li><button data-a="go" data-v="${j}" class="${j===s.cur?'now':''} ${n?'':'ok'} ${imgDi(x)?'pic':''}">${mini(x)}<b>${esc(titolo(x))}</b><small>${x.fatte.length?'Fatte: '+sets(x.fatte):info(x)}</small><span class="n">${n||'✓'}<i>${n?(n===1?'manca':'mancano'):'finito'}</i></span></button></li>`}).join('')}</ul>${s.es.some(x=>x.fatte.length)?'<div class="w"><button class="link" data-a="undoset">Annulla l\'ultima serie</button></div>':''}`;
+  return h+`<ul class="list w">${s.es.map((x,j)=>{const n=left(x);return`<li><button data-a="go" data-v="${j}" class="${j===s.cur?'now':''} ${n?'':'ok'} ${imgsDi(x).length?'pic':''}">${mini(x)}<b>${esc(titolo(x))}</b><small>${x.fatte.length?'Fatte: '+sets(x.fatte):info(x)}</small><span class="n">${n||'✓'}<i>${n?(n===1?'manca':'mancano'):'finito'}</i></span></button></li>`}).join('')}</ul>${s.es.some(x=>x.fatte.length)?'<div class="w"><button class="link" data-a="undoset">Annulla l\'ultima serie</button></div>':''}`;
 }
 const campo=(e,d,i,j)=>`<input id="peso${j}-${e.id}" data-d="${d}" data-i="${i}" data-k="peso" inputmode="decimal" aria-label="Peso ${j+1} in kg" placeholder="Peso ${j+1}" value="${it(listaPesi(e.peso)[j])}">`;
 const piede=()=>!days().length&&!hist().length&&!SOLO?'':SOLO?`<div class="foto"><h2>Copia di sicurezza</h2><p>I dati sono solo su questo iPhone. Se elimini l'app si perdono: salva una copia ogni tanto.</p><div class="row"><button class="solid" data-a="salvac">Salva una copia</button><label class="ghost fl">Ripristina<input type="file" id="fr" accept=".json,.txt,application/json,text/plain"></label></div></div>`
@@ -510,14 +538,23 @@ const A={
   show(b){apri(b.dataset.v);return 1},
   esno(){$('es').close();return 1},
   pick(b){scelto=b.dataset.v;$('pq').value='';griglia();if($('es').open)$('es').close();$('pk').showModal();return 1},
+  viafoto(){delete S.foto[scelto];keep();render();apri(scelto);return 1},
   pkno(){$('pk').close();return 1},
-  set(b){const k=[];for(const d of days())for(const e of d.es)if(e.id===scelto){e.img=b.dataset.v;e.titolo='';k.push('schede/'+d.id)}
-    const q=S.sess?.es.find(e=>e.id===scelto);if(q){q.img=b.dataset.v;q.titolo='';k.push('stato/corrente')}
+  set(b){const k=[];for(const d of days())for(const e of d.es)if(e.id===scelto){e.img=b.dataset.v;e.v=2;e.titolo='';k.push('schede/'+d.id)}
+    const q=S.sess?.es.find(e=>e.id===scelto);if(q){q.img=b.dataset.v;q.v=2;q.titolo='';k.push('stato/corrente')}
     save(...k);$('pk').close()},
   undo(){un?.();un=null;$('toast').hidden=true}
 };
 document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;unlock();awake();if(!A[b.dataset.a](b))render()});
+async function mettiFoto(f){
+  const id=scelto,prima=S.foto[id];
+  try{const b=await riduci(f,560,.72);S.foto[id]=await new Promise((a,z)=>{const r=new FileReader;r.onload=()=>a(r.result);r.onerror=z;r.readAsDataURL(b)});
+    if(!keep()){if(prima)S.foto[id]=prima;else delete S.foto[id];keep();toast('Spazio finito: togli qualche altra foto e riprova.')}
+  }catch{toast('Non riesco ad aprire questa foto. Prova con uno screenshot.')}
+  render();apri(id);
+}
 document.addEventListener('change',async ev=>{
+  if(ev.target.id==='fe'&&ev.target.files[0]){mettiFoto(ev.target.files[0]);return}
   if(ev.target.id==='fr'&&ev.target.files[0]){const o=apriPacco(await ev.target.files[0].text());ev.target.value='';
     if(!o)toast('Questo file non è una copia della scheda.');else if(confirm('Ripristinare la copia? I giorni presenti nella copia sostituiscono quelli uguali sul telefono.')){toast(unisciPacco(o,true));render()}return}
   if(ev.target.id==='ff'&&ev.target.files.length&&!lav)leggi('',ev.target.files)});
@@ -532,6 +569,7 @@ document.addEventListener('input',ev=>{
   if(t.dataset.k==='nome'){alta(t);const e=d.es[t.dataset.i];if(e.titolo||e.come){e.titolo='';e.come='';delete e.img}$('th-'+e.id).innerHTML=testa(e)}
   save('schede/'+d.id);
 });
+aggiorna();for(const i in S.foto)if(!trovaEs(i))delete S.foto[i];
 render();disegni();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost'){
